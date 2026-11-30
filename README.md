@@ -231,7 +231,14 @@ The configured shutdown sequence is:
 2. Castor sets FSD and every secondary starts shutting down.
 3. Castor waits up to 15s for them, shuts itself down and commands killpower.
 4. The UPS holds its output for 180s, then cuts it.
-5. Once mains returns, it waits 240s and restores output.
+5. The UPS restores output once mains returns (`nut_ups_ondelay: 0`).
+
+This UPS restores output when a nonzero `nut_ups_ondelay` elapses, whether or
+not mains has returned. With 240s it powered the load back on, on battery,
+every few minutes during a long outage, and castor's FSD cut it again each
+time. Keep it at 0; a negative value leaves the output off until the UPS is
+powered on by hand. Restoring on mains return has not yet been tested with a
+full power pull.
 
 Allow enough time for the slowest secondary to shut down before the UPS cuts
 output. Check actual shutdown times before changing `nut_ups_offdelay` or
