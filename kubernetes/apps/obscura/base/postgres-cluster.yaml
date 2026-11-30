@@ -12,6 +12,9 @@ spec:
   instances: 3
   primaryUpdateMethod: switchover
   enablePDB: true
+  # On node shutdown the kubelet gives Postgres 60s before killing it; the
+  # default 180s smart shutdown waits on app connections until it is killed.
+  smartShutdownTimeout: 10
   enableSuperuserAccess: false
   bootstrap:
     initdb:

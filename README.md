@@ -226,12 +226,17 @@ the nut-client extension configured by `setup.yaml`; pollux, through the
 `nut_client` role in `nut.yaml`; and soteria, through DSM.
 
 The configured shutdown sequence is:
-1. The driver raises low battery at 600s of runtime or 15% charge, whichever
+1. The driver raises low battery at 1200s of runtime or 35% charge, whichever
    comes first, rather than trusting the UPS's own flag.
 2. Castor sets FSD and every secondary starts shutting down.
 3. Castor waits up to 15s for them, shuts itself down and commands killpower.
-4. The UPS holds its output for 180s, then cuts it.
+4. The UPS holds its output for 480s, then cuts it.
 5. The UPS restores output once mains returns (`nut_ups_ondelay: 0`).
+6. Castor boots and, once the UPS is on mains with charge and runtime above the
+   step 1 thresholds, sends Wake-on-LAN to the Talos nodes (`nut_wake_macs`).
+   A clean poweroff leaves them off, and the threshold means a second outage
+   still finds enough battery for a full shutdown. Castor sends it on every
+   boot, so a node powered off on purpose comes back when castor reboots.
 
 This UPS restores output when a nonzero `nut_ups_ondelay` elapses, whether or
 not mains has returned. With 240s it powered the load back on, on battery,
@@ -240,10 +245,20 @@ time. Keep it at 0; a negative value leaves the output off until the UPS is
 powered on by hand. Restoring on mains return has not yet been tested with a
 full power pull.
 
-Allow enough time for the slowest secondary to shut down before the UPS cuts
-output. Check actual shutdown times before changing `nut_ups_offdelay` or
-`nut_ups_runtime_low`. Power-on behavior after an outage depends on each
-device's firmware settings.
+The Talos nodes set the 480s. Their `/sbin/poweroff` drains the node first,
+and the drain blocks on the CloudNativePG primary and Longhorn's
+instance-manager budgets until Talos gives up after 5 minutes. A blocked
+shutdown measured 6m53s; the kubelet's priority tiers and CloudNativePG's
+`smartShutdownTimeout` bring it to about 6 minutes. The tiers stop apps
+first (60s), then Longhorn (30s), then system pods (10s), so volumes detach
+only after the databases on them have stopped.
+
+The thresholds in step 1 must leave room for that window. The charge
+estimate falls steeply near empty: during a 52-minute outage at about 105 W,
+charge fell from 35% to 15% in about 10 minutes and from 24% to 15% in 4.
+Check actual shutdown times before changing `nut_ups_offdelay`,
+`nut_ups_runtime_low` or `nut_ups_charge_low`. Power-on behavior after an
+outage depends on each device's firmware settings.
 
 The server provides the `ups` device and `monuser` account for DSM.
 Point DSM at castor under

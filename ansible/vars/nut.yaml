@@ -8,3 +8,9 @@ nut_localuser_password: "{{ nut_secrets.localuser_password }}"
 nut_monuser_password: "{{ nut_secrets.monuser_password }}"
 nut_client_user: polluxuser
 nut_client_password: "{{ nut_secrets.polluxuser_password }}"
+
+# The Talos nodes' enp86s0, woken by castor after an outage
+nut_wake_macs:
+  - 48:21:0b:60:47:6f # node1-poseidon
+  - 48:21:0b:60:57:66 # node2-poseidon
+  - 48:21:0b:55:b8:3c # node3-poseidon

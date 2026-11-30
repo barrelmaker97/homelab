@@ -1,0 +1,11 @@
+[Unit]
+Description=Wake hosts once the UPS can carry their shutdown
+Wants=network-online.target
+After=network-online.target nut-server.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/nut-wake
+
+[Install]
+WantedBy=multi-user.target

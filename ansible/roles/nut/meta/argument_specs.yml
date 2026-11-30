@@ -55,17 +55,17 @@ argument_specs:
       nut_ups_runtime_low:
         description:
           - Remaining runtime in seconds at which NUT raises low battery.
-            Must cover the slowest secondary's shutdown. Defaults to 600.
+            Must cover the slowest secondary's shutdown. Defaults to 1200.
         type: int
       nut_ups_charge_low:
         description:
           - Remaining charge in percent at which NUT raises low battery.
-            Defaults to 15.
+            Defaults to 35.
         type: int
       nut_ups_offdelay:
         description:
           - Seconds the UPS keeps its output on after killpower. Must exceed
-            the slowest secondary's shutdown. Defaults to 180.
+            the slowest secondary's shutdown. Defaults to 480.
         type: int
       nut_ups_ondelay:
         description:
@@ -73,6 +73,13 @@ argument_specs:
             units restore it when this elapses even on battery; 0 restores it
             when mains returns, and a negative value keeps it off. Defaults to 0.
         type: int
+      nut_wake_macs:
+        description:
+          - MAC addresses to send Wake-on-LAN to at boot, once the UPS is on
+            mains with charge and runtime above the low-battery thresholds.
+            Defaults to none.
+        type: list
+        elements: str
       nut_listen_address:
         description: Address upsd listens on. Defaults to 0.0.0.0.
         type: str
