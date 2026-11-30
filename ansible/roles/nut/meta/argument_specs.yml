@@ -69,8 +69,9 @@ argument_specs:
         type: int
       nut_ups_ondelay:
         description:
-          - Seconds the UPS waits after mains returns before restoring output.
-            Must exceed nut_ups_offdelay. Defaults to 240.
+          - Seconds after killpower before the UPS restores output. CyberPower
+            units restore it when this elapses even on battery; 0 restores it
+            when mains returns, and a negative value keeps it off. Defaults to 0.
         type: int
       nut_listen_address:
         description: Address upsd listens on. Defaults to 0.0.0.0.

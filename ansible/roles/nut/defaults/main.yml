@@ -10,11 +10,13 @@ nut_ups_desc: Main UPS
 nut_ups_runtime_low: 600
 nut_ups_charge_low: 15
 
-# Seconds the UPS keeps its output on after the primary commands killpower, and
-# then waits once mains returns before restoring it. offdelay is the window the
-# secondaries get to finish shutting down; ondelay must exceed it.
+# Seconds the UPS keeps its output on after the primary commands killpower: the
+# window the secondaries get to finish shutting down.
 nut_ups_offdelay: 180
-nut_ups_ondelay: 240
+# CyberPower restores output when a nonzero ondelay elapses even if mains is
+# still out, so 0 leaves the restart to mains returning. Negative values keep
+# the output off until someone powers the UPS on.
+nut_ups_ondelay: 0
 
 # Address and port upsd listens on for secondaries.
 nut_listen_address: 0.0.0.0
