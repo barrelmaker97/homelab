@@ -73,13 +73,6 @@ argument_specs:
             units restore it when this elapses even on battery; 0 restores it
             when mains returns, and a negative value keeps it off. Defaults to 0.
         type: int
-      nut_wake_macs:
-        description:
-          - MAC addresses to send Wake-on-LAN to at boot, once the UPS is on
-            mains with charge and runtime above the low-battery thresholds.
-            Defaults to none.
-        type: list
-        elements: str
       nut_listen_address:
         description: Address upsd listens on. Defaults to 0.0.0.0.
         type: str

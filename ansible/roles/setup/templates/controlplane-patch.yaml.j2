@@ -62,9 +62,11 @@ taints:
   node-role.kubernetes.io/control-plane:
     $patch: delete
 ---
-# Stops pods on shutdown in priority tiers: apps first, then Longhorn
-# (longhorn-critical, 1e9), then system pods. The default puts Longhorn in the
-# apps tier, which detaches volumes under databases that are still running.
+# Stops pods on shutdown in priority tiers, each starting once the one before
+# has stopped or run out of time: apps, then data services (the data-service
+# PriorityClass in kubernetes/infrastructure/longhorn-config), then Longhorn
+# (longhorn-critical), then system pods. Volumes detach only after what
+# serves from them has stopped.
 apiVersion: v1alpha1
 kind: KubeletConfig
 config:
@@ -72,7 +74,9 @@ config:
   shutdownGracePeriodCriticalPods: 0s
   shutdownGracePeriodByPodPriority:
     - priority: 0
-      shutdownGracePeriodSeconds: 60
+      shutdownGracePeriodSeconds: 40
+    - priority: 500000000
+      shutdownGracePeriodSeconds: 30
     - priority: 1000000000
       shutdownGracePeriodSeconds: 30
     - priority: 2000000000

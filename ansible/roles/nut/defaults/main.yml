@@ -20,10 +20,6 @@ nut_ups_offdelay: 480
 # the output off until someone powers the UPS on.
 nut_ups_ondelay: 0
 
-# MAC addresses castor wakes at boot once the UPS is on mains and above the
-# low-battery thresholds. A clean poweroff leaves the Talos nodes off.
-nut_wake_macs: []
-
 # Address and port upsd listens on for secondaries.
 nut_listen_address: 0.0.0.0
 nut_listen_port: 3493

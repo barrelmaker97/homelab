@@ -232,11 +232,11 @@ The configured shutdown sequence is:
 3. Castor waits up to 15s for them, shuts itself down and commands killpower.
 4. The UPS holds its output for 480s, then cuts it.
 5. The UPS restores output once mains returns (`nut_ups_ondelay: 0`).
-6. Castor boots and, once the UPS is on mains with charge and runtime above the
-   step 1 thresholds, sends Wake-on-LAN to the Talos nodes (`nut_wake_macs`).
-   A clean poweroff leaves them off, and the threshold means a second outage
-   still finds enough battery for a full shutdown. Castor sends it on every
-   boot, so a node powered off on purpose comes back when castor reboots.
+
+Every device then boots by itself as long as its firmware powers on when power
+returns. Set the Talos nodes' BIOS to power on after AC loss: a clean
+poweroff leaves them off, and the UPS restoring output is what turns them
+back on.
 
 This UPS restores output when a nonzero `nut_ups_ondelay` elapses, whether or
 not mains has returned. With 240s it powered the load back on, on battery,
@@ -248,17 +248,19 @@ full power pull.
 The Talos nodes set the 480s. Their `/sbin/poweroff` drains the node first,
 and the drain blocks on the CloudNativePG primary and Longhorn's
 instance-manager budgets until Talos gives up after 5 minutes. A blocked
-shutdown measured 6m53s; the kubelet's priority tiers and CloudNativePG's
-`smartShutdownTimeout` bring it to about 6 minutes. The tiers stop apps
-first (60s), then Longhorn (30s), then system pods (10s), so volumes detach
-only after the databases on them have stopped.
+shutdown measured 6m53s. The kubelet stops pods in priority tiers, each
+starting once the one before has finished or used its time: apps (40s), data
+services in the `data-service` PriorityClass such as PostgreSQL and Valkey
+(30s), Longhorn (30s), then system pods (10s). Volumes detach only after what
+serves from them has stopped. The worst case with every tier timing out is
+about 7 minutes. A data-service pod needs both the class and its tier in the
+Talos config. Without the tier it stops with the apps, as before.
 
 The thresholds in step 1 must leave room for that window. The charge
 estimate falls steeply near empty: during a 52-minute outage at about 105 W,
 charge fell from 35% to 15% in about 10 minutes and from 24% to 15% in 4.
 Check actual shutdown times before changing `nut_ups_offdelay`,
-`nut_ups_runtime_low` or `nut_ups_charge_low`. Power-on behavior after an
-outage depends on each device's firmware settings.
+`nut_ups_runtime_low` or `nut_ups_charge_low`.
 
 The server provides the `ups` device and `monuser` account for DSM.
 Point DSM at castor under
