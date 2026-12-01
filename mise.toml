@@ -4,7 +4,7 @@
 
 [tools]
 # Cluster
-kubectl = "1.37.2"            # within one minor of the cluster's Kubernetes
+kubectl = "1.37.3"            # within one minor of the cluster's Kubernetes
 talosctl = "1.14.6"           # matches talos_version in ansible/vars/setup.yaml
 flux2 = "2.10.1"               # matches the FluxInstance distribution version
 helm = "4.3.2"
@@ -24,8 +24,8 @@ python = "3.15.2"
 uv = "0.13.9"
 
 [tools."pypi:ansible-lint"]
-version = "26.11.0"
-with = ["ansible-core==2.22.0", "kubernetes"]
+version = "26.11.1"
+with = ["ansible-core==2.22.1", "kubernetes"]
 expose = ["ansible-core"]
 
 [tasks.collections]
