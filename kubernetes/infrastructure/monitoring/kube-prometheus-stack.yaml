@@ -24,6 +24,9 @@ spec:
   values:
     crds:
       enabled: false
+    kubelet:
+      serviceMonitor:
+        cAdvisorInterval: 30s
     kubeEtcd:
       enabled: true
       # Literal node IPs: Kubernetes Endpoints reject hostnames.
@@ -92,6 +95,12 @@ spec:
     grafana:
       admin:
         existingSecret: grafana-admin-credentials
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            regex: grafana_(apiserver_.*|storage_server_.*|http_response_size_bytes_.*|feature_toggles_info)
+            sourceLabels:
+              - __name__
       resources:
         requests:
           cpu: 25m
