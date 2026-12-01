@@ -1,0 +1,15 @@
+---
+# For pods that serve data from a Longhorn volume to other pods. On node
+# shutdown the kubelet stops pods in tiers by priority: apps (0), then this
+# class, then Longhorn (longhorn-critical, 1000000000), then system pods. The
+# tiers are set in ansible/roles/setup/templates/controlplane-patch.yaml.j2;
+# without a tier for this value its pods would stop with the apps.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: data-service
+value: 500000000
+# Shutdown ordering only: these pods queue ahead of apps but never evict them.
+preemptionPolicy: Never
+globalDefault: false
+description: Stops after the apps that use it and before Longhorn on node shutdown.

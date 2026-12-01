@@ -32,6 +32,9 @@ spec:
     # update.
     deploymentStrategy: Recreate
 
+    # Stops after the server and before Longhorn on node shutdown.
+    priorityClassName: data-service
+
     dataStorage:
       enabled: true
       requestedSize: 1Gi

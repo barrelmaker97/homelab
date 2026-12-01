@@ -6,13 +6,15 @@ nut_ups_desc: Main UPS
 
 # With ignorelb the driver raises low battery itself from these thresholds,
 # whichever is crossed first, instead of trusting the UPS's own flag. The
-# runtime must cover the slowest secondary's shutdown with margin.
-nut_ups_runtime_low: 600
-nut_ups_charge_low: 15
+# runtime must cover the slowest secondary's shutdown with margin. Charge is
+# estimated from voltage and falls off steeply near empty, so it triggers early.
+nut_ups_runtime_low: 1200
+nut_ups_charge_low: 35
 
 # Seconds the UPS keeps its output on after the primary commands killpower: the
-# window the secondaries get to finish shutting down.
-nut_ups_offdelay: 180
+# window the secondaries get to finish shutting down. A Talos node whose drain
+# is blocked takes about 6 minutes: Talos gives up on the drain after 5.
+nut_ups_offdelay: 480
 # CyberPower restores output when a nonzero ondelay elapses even if mains is
 # still out, so 0 leaves the restart to mains returning. Negative values keep
 # the output off until someone powers the UPS on.

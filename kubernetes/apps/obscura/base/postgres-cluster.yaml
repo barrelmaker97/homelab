@@ -12,6 +12,10 @@ spec:
   instances: 3
   primaryUpdateMethod: switchover
   enablePDB: true
+  # Stops after the app and before Longhorn on node shutdown. The short smart
+  # shutdown covers clients on other nodes, which stay connected.
+  priorityClassName: data-service
+  smartShutdownTimeout: 10
   enableSuperuserAccess: false
   bootstrap:
     initdb:

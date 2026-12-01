@@ -62,6 +62,26 @@ taints:
   node-role.kubernetes.io/control-plane:
     $patch: delete
 ---
+# Stops pods on shutdown in priority tiers, each starting once the one before
+# has stopped or run out of time: apps, then data services (the data-service
+# PriorityClass in kubernetes/infrastructure/longhorn-config), then Longhorn
+# (longhorn-critical), then system pods. Volumes detach only after what
+# serves from them has stopped.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  shutdownGracePeriod: 0s
+  shutdownGracePeriodCriticalPods: 0s
+  shutdownGracePeriodByPodPriority:
+    - priority: 0
+      shutdownGracePeriodSeconds: 40
+    - priority: 500000000
+      shutdownGracePeriodSeconds: 30
+    - priority: 1000000000
+      shutdownGracePeriodSeconds: 30
+    - priority: 2000000000
+      shutdownGracePeriodSeconds: 10
+---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 # Sized from the 7-day p95; the default 512Mi is a third of real use.
