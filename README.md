@@ -226,17 +226,41 @@ the nut-client extension configured by `setup.yaml`; pollux, through the
 `nut_client` role in `nut.yaml`; and soteria, through DSM.
 
 The configured shutdown sequence is:
-1. The driver raises low battery at 600s of runtime or 15% charge, whichever
+1. The driver raises low battery at 1200s of runtime or 35% charge, whichever
    comes first, rather than trusting the UPS's own flag.
 2. Castor sets FSD and every secondary starts shutting down.
 3. Castor waits up to 15s for them, shuts itself down and commands killpower.
-4. The UPS holds its output for 180s, then cuts it.
-5. Once mains returns, it waits 240s and restores output.
+4. The UPS holds its output for 480s, then cuts it.
+5. The UPS restores output once mains returns (`nut_ups_ondelay: 0`).
 
-Allow enough time for the slowest secondary to shut down before the UPS cuts
-output. Check actual shutdown times before changing `nut_ups_offdelay` or
-`nut_ups_runtime_low`. Power-on behavior after an outage depends on each
-device's firmware settings.
+Every device then boots by itself as long as its firmware powers on when power
+returns. Set the Talos nodes' BIOS to power on after AC loss: a clean
+poweroff leaves them off, and the UPS restoring output is what turns them
+back on.
+
+This UPS restores output when a nonzero `nut_ups_ondelay` elapses, whether or
+not mains has returned. With 240s it powered the load back on, on battery,
+every few minutes during a long outage, and castor's FSD cut it again each
+time. Keep it at 0; a negative value leaves the output off until the UPS is
+powered on by hand. Restoring on mains return has not yet been tested with a
+full power pull.
+
+The Talos nodes set the 480s. Their `/sbin/poweroff` drains the node first,
+and the drain blocks on the CloudNativePG primary and Longhorn's
+instance-manager budgets until Talos gives up after 5 minutes. A blocked
+shutdown measured 6m53s. The kubelet stops pods in priority tiers, each
+starting once the one before has finished or used its time: apps (40s), data
+services in the `data-service` PriorityClass such as PostgreSQL and Valkey
+(30s), Longhorn (30s), then system pods (10s). Volumes detach only after what
+serves from them has stopped. The worst case with every tier timing out is
+about 7 minutes. A data-service pod needs both the class and its tier in the
+Talos config. Without the tier it stops with the apps, as before.
+
+The thresholds in step 1 must leave room for that window. The charge
+estimate falls steeply near empty: during a 52-minute outage at about 105 W,
+charge fell from 35% to 15% in about 10 minutes and from 24% to 15% in 4.
+Check actual shutdown times before changing `nut_ups_offdelay`,
+`nut_ups_runtime_low` or `nut_ups_charge_low`.
 
 The server provides the `ups` device and `monuser` account for DSM.
 Point DSM at castor under
@@ -257,6 +281,8 @@ point is the VIP (`192.168.15.80`), which keepalived prefers on castor. Every
 and `wg0` is up. A check that fails twice in a row takes 60 off that host's
 priority (castor 150, pollux 100). A failing check on castor moves the VIP to
 pollux if pollux is healthy; castor takes it back after recovery.
+Pi-hole ignores localhost queries, which keeps these checks out of its query
+log and statistics.
 
 `dns.yaml` installs Pi-hole once and manages it from
 `ansible/roles/pihole/defaults/main.yml`. It reconciles adlists, groups, clients

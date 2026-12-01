@@ -1,5 +1,6 @@
 ---
-# Longhorn's storage classes and recurring jobs. Separate from the chart: the
+# Longhorn's storage classes, recurring jobs and the data-service priority
+# class for pods that serve from its volumes. Separate from the chart: the
 # RecurringJobs need its CRDs, which only exist once the longhorn Kustomization
 # is Ready.
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -7,3 +8,4 @@ kind: Kustomization
 resources:
   - storageclasses.yaml
   - recurringjobs.yaml
+  - priorityclass.yaml
