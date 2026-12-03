@@ -1,7 +1,5 @@
 ---
-# The cluster's internal CA: a self-signed root, an issuer that signs with it,
-# and a trust-manager Bundle that publishes the root certificate as a
-# ConfigMap for workloads to trust.
+# The cluster's internal CA: a self-signed root and an issuer that signs with it.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -35,19 +33,3 @@ metadata:
 spec:
   ca:
     secretName: internal-root-ca-secret
----
-apiVersion: trust.cert-manager.io/v1alpha1
-kind: Bundle
-metadata:
-  name: internal-trust
-spec:
-  sources:
-    - secret:
-        name: internal-root-ca-secret
-        key: ca.crt
-  target:
-    configMap:
-      key: ca-certificates.crt
-    namespaceSelector:
-      matchLabels:
-        internal-trust: enabled
