@@ -4,6 +4,5 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - cert-manager.yaml
-  - trust-manager.yaml
 components:
   - ../../components/helmrelease
