@@ -1,11 +1,9 @@
-# Supported HostKey algorithms by order of preference.
-HostKey /etc/ssh/ssh_host_ed25519_key
+# RSA only until ssh-mldsa44-ed25519 host keys are available.
 HostKey /etc/ssh/ssh_host_rsa_key
-HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256
 
-# Restrict key exchange, ciphers and MACs to modern AEAD and ETM algorithms,
-# while keeping OpenSSH's default post-quantum key exchanges enabled.
-KexAlgorithms -ecdh-sha2-*,diffie-hellman-*
+# Post-quantum hybrid key exchange only, and AEAD ciphers and ETM MACs.
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
 

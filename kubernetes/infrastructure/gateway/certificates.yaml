@@ -9,6 +9,8 @@ metadata:
 spec:
   secretName: wildcard-lan-tls
   privateKey:
+    algorithm: ECDSA
+    size: 384
     rotationPolicy: Always
   issuerRef:
     name: internal-ca
@@ -26,6 +28,8 @@ metadata:
 spec:
   secretName: wildcard-public-tls
   privateKey:
+    algorithm: ECDSA
+    size: 384
     rotationPolicy: Always
   issuerRef:
     name: letsencrypt-prod
