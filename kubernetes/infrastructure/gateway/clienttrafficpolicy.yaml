@@ -3,8 +3,8 @@
 # browsers on devices that do not trust the internal CA from reaching the
 # internal UIs at all.
 #
-# X25519MLKEM768 is a post-quantum hybrid key exchange, preferred where the
-# client supports it; the classic curves after it are the fallback.
+# Only the post-quantum hybrid X25519MLKEM768 key exchange: every device that
+# uses the internal Gateway supports it.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -22,8 +22,6 @@ spec:
       - http/1.1
     ecdhCurves:
       - X25519MLKEM768
-      - X25519
-      - P-256
   headers:
     lateResponseHeaders:
       set:

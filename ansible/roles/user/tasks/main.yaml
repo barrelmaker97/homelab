@@ -16,7 +16,8 @@
 - name: Generate User Private Key
   community.crypto.openssl_privatekey:
     path: "{{ user_key }}"
-    type: Ed25519
+    type: ECC
+    curve: secp384r1
 
 - name: Generate User CSR
   community.crypto.openssl_csr:

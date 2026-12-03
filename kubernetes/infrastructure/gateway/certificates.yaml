@@ -9,6 +9,8 @@ metadata:
 spec:
   secretName: wildcard-lan-tls
   privateKey:
+    algorithm: ECDSA
+    size: 384
     rotationPolicy: Always
   issuerRef:
     name: internal-ca
