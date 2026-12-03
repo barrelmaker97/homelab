@@ -55,8 +55,7 @@ spec:
       - http/1.1
     ecdhCurves:
       - X25519MLKEM768
-      - X25519
-      - P-256
+      - P-384
   headers:
     lateResponseHeaders:
       set:
