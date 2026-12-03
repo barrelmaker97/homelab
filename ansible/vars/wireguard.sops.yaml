@@ -1,12 +1,12 @@
 secrets:
-    private_key: ENC[AES256_GCM,data:Jr5HRNZKbLldDGAZ/7HfMB5CK7pcOFHYDkyfIqy8PHTy9AZ+vOtfu+pmCdE=,iv:pzKJfVkcZ/GgFAe/yIsVGEN0DuVH+SbTn03/UDvml30=,tag:tRCBbAQLm+jGB+GnYMj8Eg==,type:str]
+    private_key: ENC[AES256_GCM,data:I4b0CYyZYAUdnvCB0Ej9eTmH7sFhfUI7nzHhwuQV82fWJJpSzItP1WK2E/E=,iv:k6hD5m7eL1YdZnLsxUH/d6XetSxbV81LxNo2BoF+mhI=,tag:fEslpuT4ontubUYWPytMPQ==,type:str]
     peers:
         macbook:
-            public_key: ENC[AES256_GCM,data:DAUt0W9EZLVI8/KK51RKChk+fM/cjmUoapghJt7H7tK+Z5B88jbcdnrMY08=,iv:O8kTCfE4/Hhqo2RERrTXsxrW2Xa560N5ZYVPowvEQRM=,tag:jHFA8E3yrsteKc0Q03sdzg==,type:str]
-            preshared_key: ENC[AES256_GCM,data:1cdNoIpohDC+bSxVoeFoId0F4nZacJWDKxU36ixHHxrGuanbBTr0bPKF2Xw=,iv:EuMRGaZI1i2gMyilZ2mdqniLVl1mz/t2lQQcJcj27iI=,tag:kOxptZWIuxOyFYJ1u2hqZQ==,type:str]
+            public_key: ENC[AES256_GCM,data:m0cbh9R/aRa007iU5ALjrSw9h1Hj8ekZVpFdikd8mgEHygNo3B8O7E08pFI=,iv:HQ/LSrHS0Ew+cGLiY6OVKEvcobsLXxUlGNjC26iOwwU=,tag:It3O7TFHaec3+mGn6QgaKA==,type:str]
+            preshared_key: ENC[AES256_GCM,data:8ijr+q81LNXRxmY8qHf3q8ng6kzJuK44l7f4VDEhgAlFI2aJNHdYCgZD0no=,iv:CqoJmqUm/1WfdYqkqSO1Vo0R/tr7/IglunmxC4AVaEY=,tag:zquHiG0FQu1f79dW1N3eKg==,type:str]
         s26:
-            public_key: ENC[AES256_GCM,data:LR2EalIWcsPcBjHhg+q8F+YWWA80qBwsAzebu14NjVtm+OrTuzLpMmMQhCY=,iv:MXfePEGltOlhCfWg2twTnMglwtkhyy2cyhMLlroXXjA=,tag:uVaLe0uJfNVUfI6Tk8ou8Q==,type:str]
-            preshared_key: ENC[AES256_GCM,data:VfoFOey+2C7lC3o4hTy9VzNH0amg6rspAAta91vM/uFtM+MdtKWK4iF09Uo=,iv:Dvf2Wj5ne9T/4JFnpj/oS3PQA75Mv42LTZa7hVr450U=,tag:6+5zrL91F8qRRemY11E05Q==,type:str]
+            public_key: ENC[AES256_GCM,data:U0yS09W1M9tfxsIqD6EmDLPvPoSMHxWXyNbxciQT+gDcrnPBO0fT5E0p9E8=,iv:v9KBCDhbOzJmQfdEpYG0XrGTUw52/llKog50gAhgXBI=,tag:qERLLM+SqneD34uIn5NVVA==,type:str]
+            preshared_key: ENC[AES256_GCM,data:t5En2Q9Lc81fUbFQ/ihjizygS0CS5LIa3Kq2/+vlCGziUJySFH5GFssEaSI=,iv:M86Quqpr2jM5ZQp/CVSkN64S3IbAKy4wnaArSnKTvTE=,tag:QmQwP0alsXHgR9WQ0C2EjA==,type:str]
 sops:
     age:
         - enc: |
@@ -50,6 +50,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1pq1wxdmazs4qxy2ff35m3gk7smqxat4q0g85f60y7c4747j57qm6656pt7kzn44wdlgadr60ftfsq4unyv5nv9vjldllwu7nw9yz8p9gl3esk2x03hljqhm35zy5fcfrtrkkk52kg6z5w326gtp77fec5qyensaestsf2vzc3z7gg92m6uyjtahqq23fykflsm5l95r8jyuv5wvyflz2fj5tadg4ysz7r3xgeq7gr76egpaelqazl7qj9fvq2anhzja6sq3eymyjrshvtyuqxqz42yvr2kc33a3ja78e369q829ze7626892mpwq9eyk75u9wyvz8mtl25amz4yw8ced6ecs27g5laems27jgqthvnk7fpkhm483tysmyk8l54fj5tnmnk5y768xk2d89pm8p965dpzvhuqk6zz0pkacc4tztzag5vmlgl2wsrc92x8dtx8uqqve4jtnl85nma5rjr7e2dffzsjw8px8d7u3fgeswv3t9uap3ssud7ty2vfdmmjgcpwusgkv5mlllqfvu42k9l2qgc22s0ydz9z7zxpw2vsst79efz7xxzgfuqss75yavsejvetvg3t5et88p3frjfm6eug2nadj23g2pjcwf6pv2kp0rk6zxqucvukht9q5kurklfvvmn24hx89x30su7v0s949g65l8ft4puxgzp8ywh35jdqr8q6d8ffvt2xqmzd69z4uc92jnzy2mjckc36rqz374jat7yxmc3v7zs42xu7vg8ed23qccn97wvg8h6nh6nz9ps76jr0xz27pudh2fm6yu6zhzvkzp95aercdgtffqg8509xttjw9dh7yy27m8rcsf5jzl8q4r88y5je9ekfkksmxy5n2du8yhwuufzt6wj5jy32r62pt2w3z5zfwat88xyqet7f6m4grm2lwpqtsmxlwpe09zpt305k48muk4e7jsvl5kele8fceuzfpuz6pjw2qjdcgxz46h5u7an9h29aqsx56qta4d6jzlrtje4kk8dxwgde5t9yua5q4mgres448jpygyw8lj0rxen6ezz5tqf5zwtcn8exqs34chrd342hlszqkf2zjmsdhp5zyenwxarza23tex4qym9fsvjzc7fvdpynycy4cleztg5duvgwdw4xxjun6tjevuf25ygj9fz2q4pd4e5xthxfc05jkd2ehz556j2e2cc44644dul8kkes6ejugaujxurdpjuu5l9ucpmpg4t5h2m0xrcmjl59pmz3k9dvj7c27pfdgnk9d628sagksqstuzp33sp7rppr4r82jvtzy2357jg4p6ms566gvy0tdnz5zyjpw63lmf9fkw2x7tv95d2gh856zpgkxwv27f5v9rjvtn7hxusdq7wj6arjuhr5tgy3f2pgvn25hf77hx3vvhrcpjr9nrmue97th3y8xce8z33ya2upwtmgd96vk70efq9zrd5s2kkqf76nsx0555dlzd2242fp8jk6qvq62dw7ve3w7hzuur9pazeq4958kda9a8ypvtr08yuqrpahf8flys526ey94p5qrg6jpzfxeltsdyepxvexttpj2v3e2knuej6nk3rsk2w04w5gnuzeut454ae2v8lg03tptztpxhrhp24sr0fj52kfqcd0fvp4954pc47jkql9wz6x2krl9q3034uppr6hg57r22fndwh7dwn44wprdp26epmrxznghpq0mn9syvpstwkvxf84ns46jwv2sduev0cjh6tjg22mn262qjh06yr8wc7vg52ptsmyvayjj32dqayr5p2ga66z926zzu7p3qg0qkjllx69atjynmjdj76e2hq2nfp0y0h54lp7rxnecfvdkf5xmqpydkd4ezpzk40qwhd6h4d9a03lgn2y55fgnq98f3ucsjsq6th77jm5jh7hpsvp7as6vv7ecdt2tqjhndca
     encrypted_regex: (^data|^stringData|^cluster|^secrets|^jwtSecret|^certs|^trustdinfo|^credentialsJson|^secret_key$|.*[Pp]assword$)
-    lastmodified: "2026-11-07T19:53:26Z"
-    mac: ENC[AES256_GCM,data:WXOWIUbp44AmW//m+CvAQTBYuQwlpD6tKsZdmtApDF7Sr5lHuV8uwnmWALCopXIH4GTjuvaENAMVspPJvEMVsb74tfU8ipFJO4nbc74yOAH1t3HtxPxDvHk7iBfZlhDaN4ZRYBxMW/XDxDmpN9+7hZt461hX+eqjsc/KpSpsE1g=,iv:CWg57zNzrC+K2NruQJYlVHl819gnleQ5oFQ0XMD7KxY=,tag:O13wp9H9FOQ5a+4J96n0hA==,type:str]
+    lastmodified: "2026-12-03T05:36:12Z"
+    mac: ENC[AES256_GCM,data:/foT771k+Nu3LatRFHBq6NwXRfZCrLlhXFoWXNp/f66vK3xp48Bf0GFLvjBWOVIEqUsIw2d2x4ar7nTq1goM7TQVq/ksu/oF8jbjcARs2KCLrig+T9PqZUYVGr9Yit4cGDr5Ts3+eHpT8eI96xaN3gqJ5G6WukPhb8gNjgFstgs=,iv:5ZjY52m74TWDORPUR9xaYa22BuQOSR3jZZgmQ8hzDEQ=,tag:1sczDSRYBo1gcQfuoyU8Uw==,type:str]
     version: 3.13.3
