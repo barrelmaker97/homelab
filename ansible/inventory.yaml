@@ -15,6 +15,7 @@ all:
           keepalived_unicast_peers:
             - "{{ lan_hosts.castor }}"
       vars:
+        ansible_ssh_common_args: "-o HostKeyAlias={{ inventory_hostname }}"
         keepalived_vip: "{{ dns_vip }}"
         keepalived_interface: eth0
         keepalived_router_id: 51
