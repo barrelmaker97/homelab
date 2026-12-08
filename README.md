@@ -52,6 +52,19 @@ Edit encrypted files with `sops <file>`. New `*.sops.yaml` files use the rule
 matching their path. Applications reference encrypted Kubernetes Secrets from
 their chart values; see `kubernetes/apps/loch` for an example.
 
+When retiring an age recipient, `sops updatekeys` changes the recipients
+without replacing the file's data key. Run `sops rotate -i <file>` after
+updating recipients and before publishing replacement credentials. An old
+recipient that can decrypt a historical data key can still read any revision
+encrypted with that key.
+
+For a Flux identity rotation, rotate the Ansible bootstrap Secret's data key
+before writing the new identity into it. Stage the new identity under a
+distinct `*.agekey` entry in the live `flux-system/sops-age` Secret before
+merging, retaining the previous identity for rollback. Remove the previous
+entry only after the SOPS-enabled Flux Kustomizations have reconciled the
+merged revision successfully.
+
 ## Dependency updates
 
 [Renovate](https://docs.renovatebot.com/) is configured in `renovate.json5`.
