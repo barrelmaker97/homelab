@@ -86,6 +86,7 @@
   ansible.builtin.command: pihole-FTL --config webserver.api.pwhash
   register: pihole_current_pwhash
   changed_when: false
+  no_log: true
 
 - name: Read current totp_secret from config file
   ansible.builtin.command:
@@ -97,6 +98,7 @@
   register: pihole_current_totp
   changed_when: false
   failed_when: false
+  no_log: true
 
 - name: Set pwhash
   ansible.builtin.command:
