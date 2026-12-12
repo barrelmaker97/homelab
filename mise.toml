@@ -5,7 +5,7 @@
 [tools]
 # Cluster
 kubectl = "1.37.3"            # within one minor of the cluster's Kubernetes
-talosctl = "1.14.7"           # matches talos_version in ansible/vars/setup.yaml
+talosctl = "1.14.8"           # matches talos_version in ansible/vars/setup.yaml
 flux2 = "2.10.2"               # matches the FluxInstance distribution version
 helm = "4.3.3"
 "aqua:cloudnative-pg/cloudnative-pg/kubectl-cnpg" = "1.31.0"  # the CNPG operator's version
