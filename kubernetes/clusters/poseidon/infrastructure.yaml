@@ -8,16 +8,6 @@
 # before applying it, so the resources cannot ship with the CRDs they need.
 # The settings every HelmRelease shares, and the CRD guards, are the
 # kubernetes/components/helmrelease component.
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: flux-notifications
-  namespace: flux-system
-spec:
-  path: ./kubernetes/infrastructure/flux-notifications
-  prune: false
-
 # Layer 0: no dependencies. Everything else renders ServiceMonitors,
 # PodMonitors or PrometheusRules into the monitoring CRDs. Envoy Gateway
 # defines the Gateway API and its own CRDs, which the gateway layer needs.
