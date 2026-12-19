@@ -1,14 +1,12 @@
 ---
-# Event sources cannot wildcard across namespaces, so this watches the
-# flux-system objects. A failing HelmRelease still surfaces here: each app's
-# Kustomization sets wait: true, so it fails its health check and reports the
-# release by name. flux events -A has the full detail.
+# Kept for rollback; Alertmanager handles sustained Flux failures.
 apiVersion: notification.toolkit.fluxcd.io/v1beta3
 kind: Alert
 metadata:
   name: flux-errors
   namespace: flux-system
 spec:
+  suspend: true
   providerRef:
     name: discord
   eventSeverity: error
