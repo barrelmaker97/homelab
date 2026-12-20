@@ -1,6 +1,5 @@
 ---
-# Alerts on Flux through Alertmanager, a path that does not depend on Flux:
-# if notification-controller is down, Flux's own Discord alerts stop silently.
+# Alertmanager delivers these alerts even if Flux itself is down.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -19,13 +18,14 @@ spec:
           annotations:
             summary: >-
               Flux deployment {{ $labels.deployment }} has no available replicas
-            description: >-
-              Changes in Git are not being applied, and if this is
-              notification-controller, Flux's own alerts are not being sent.
+            description: Check the deployment and its pods for the cause.
 
         - alert: FluxResourceNotReady
+          # Keep the timer running across changes to reason, revision, or scrape target.
           expr: >-
-            flux_resource_info{ready="False", suspended="False"} == 1
+            max by (kind, exported_namespace, name) (
+              flux_resource_info{ready=~"False|Unknown", suspended="False"} == 1
+            )
           for: 15m
           labels:
             severity: warning
@@ -34,7 +34,7 @@ spec:
               Flux {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }}
               is not ready
             description: >-
-              Not ready for 15 minutes ({{ $labels.reason }}). See flux events -A.
+              Not ready for 15 minutes. Check the resource status and flux events -A.
 
         - alert: FluxMetricsDown
           expr: >-
