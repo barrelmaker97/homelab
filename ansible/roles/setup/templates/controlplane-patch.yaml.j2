@@ -35,6 +35,11 @@ hostnames:
   - kube.{{ cluster_domain }}
 ---
 apiVersion: v1alpha1
+kind: ResolverConfig
+searchDomains:
+  domains: []
+---
+apiVersion: v1alpha1
 kind: TimeSyncConfig
 bootTimeout: 2m0s
 ntp:
