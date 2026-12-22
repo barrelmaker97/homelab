@@ -15,6 +15,9 @@ spec:
         namespace: flux-system
       interval: 1h
   values:
+    obscura:
+      apns:
+        bundleId: dev.barrelmaker.obscura
     httpRoute:
       hostnames:
         - "obscura.barrelmaker.dev"

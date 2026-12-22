@@ -7,13 +7,16 @@ spec:
   chart:
     spec:
       chart: obscura
-      version: "3.0.3"
+      version: "3.1.0"
       sourceRef:
         kind: HelmRepository
         name: barrelmaker
         namespace: flux-system
       interval: 1h
   values:
+    obscura:
+      apns:
+        bundleId: dev.barrelmaker.obscura.dev
     httpRoute:
       hostnames:
         - "devscura.barrelmaker.dev"

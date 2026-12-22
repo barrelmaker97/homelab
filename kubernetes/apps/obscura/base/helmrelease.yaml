@@ -50,6 +50,11 @@ spec:
         projectId: obscura-af88b
         existingSecret:
           name: obscura-server-secrets
+      apns:
+        keyId: G54KQTP7X4
+        teamId: KY4LCG34B8
+        existingSecret:
+          name: obscura-server-secrets
 
     postgresql:
       enabled: false
