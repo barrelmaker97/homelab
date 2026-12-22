@@ -1,0 +1,10 @@
+---
+- name: Deploy unbound exporter
+  hosts: dns_servers
+  become: true
+  gather_facts: false
+  vars_files:
+    - vars/unbound_exporter.yaml
+  roles:
+    - role: unbound_exporter
+      tags: [unbound_exporter]

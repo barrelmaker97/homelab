@@ -8,6 +8,7 @@ resources:
   - secret-grafana-admin-credentials.sops.yaml
   - secret-additional-scrape-configs.yaml
   - kube-prometheus-stack.yaml
+  - blackbox-exporter.yaml
   - loki.yaml
   - tempo.yaml
   - otel-collector.yaml
@@ -18,6 +19,7 @@ resources:
   - prometheusrule-gateway.yaml
   - prometheusrule-certificates.yaml
   - prometheusrule-dewpoint.yaml
+  - prometheusrule-dns.yaml
   - podmonitor-flux.yaml
   - prometheusrule-flux.yaml
   - prometheusrule-prometheus-storage.yaml

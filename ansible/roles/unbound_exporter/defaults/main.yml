@@ -1,0 +1,9 @@
+---
+# Port on which unbound exporter serves metrics.
+unbound_exporter_bind_port: 9167
+
+# Image that cross-compiles the exporter on the machine running Ansible.
+unbound_exporter_go_image: golang:1.27-alpine
+
+# Where that machine keeps its builds, one file per version.
+unbound_exporter_build_dir: "{{ lookup('env', 'HOME') }}/.cache/homelab"
