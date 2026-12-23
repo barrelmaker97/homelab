@@ -83,12 +83,14 @@ output = "interleave"
 run = "flate diff all --path ./kubernetes --base main"
 
 # The Image Factory returns the same schematic ID for the same customization,
-# so this is the image the nodes run, at talos_version.
+# so this is the image the nodes run, at talos_version or the version given.
 [tasks."talos:image"]
-description = "Print the Talos installer image for talos_version and the node extensions"
+description = "Print the Talos installer image with the node extensions"
+usage = 'arg "[version]" help="Talos version, such as 1.14.9; defaults to talos_version"'
 run = '''
 set -eu
-version=$(sed -n 's/^talos_version: "\(.*\)"$/\1/p' ansible/vars/setup.yaml)
+version=${usage_version:-$(sed -n 's/^talos_version: "\(.*\)"$/\1/p' ansible/vars/setup.yaml)}
+version=${version#v}
 id=$(curl -fsS -X POST --data-binary @ansible/roles/setup/files/customization.yaml \
   https://factory.talos.dev/schematics | sed -n 's/.*"id":"\([0-9a-f]*\)".*/\1/p')
 test -n "$version" && test -n "$id"
@@ -119,4 +121,111 @@ for config in "$tmp"/*.yaml; do
     -e 's/^([-+ ]?[[:space:]]*)[A-Za-z0-9+\/=._-]{32,}$/\1<redacted>/' \
     -e 's/(MONITOR [^ ]+ [^ ]+ [^ ]+) [^ ]+/\1 <redacted>/'
 done
+'''
+
+# Two clean passes in a row, so a workload that is ready only briefly does not
+# count. CNPG's ready count includes replicas that are not streaming, so
+# replication is read from each primary.
+[tasks."talos:wait"]
+description = "Wait until the cluster has recovered from a node restart; read-only"
+usage = 'flag "--timeout <seconds>" default="3600" help="Give up after this long"'
+quiet = true
+shell = "bash -uo pipefail -c"
+run = '''
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+kube() { kubectl --request-timeout=10s "$@"; }
+
+check_talos() {
+  local out
+  out=$(timeout 60 talosctl -n node1-poseidon.lan health --wait-timeout 45s 2>&1) ||
+    echo "talos: $(tail -n 1 <<<"$out")"
+  out=$(timeout 15 talosctl etcd alarm list 2>&1) || { echo "etcd: alarm query failed"; return; }
+  [ -z "$out" ] || echo "etcd: $out"
+}
+
+check_nodes() {
+  local out
+  out=$(kube get nodes --no-headers 2>/dev/null) && [ -n "$out" ] || { echo "nodes: query failed"; return; }
+  awk '$2 != "Ready" {print "node " $1 ": " $2}' <<<"$out"
+}
+
+check_longhorn() {
+  local out
+  out=$(kube -n longhorn-system get volumes.longhorn.io --no-headers \
+    -o custom-columns=NAME:.metadata.name,STATE:.status.state,ROBUSTNESS:.status.robustness 2>/dev/null) &&
+    [ -n "$out" ] || { echo "longhorn: query failed"; return; }
+  awk '$2 != "attached" || $3 != "healthy" {n++} END {if (n) print "longhorn: " n " of " NR " volumes not healthy"}' <<<"$out"
+}
+
+check_pods() {
+  local out
+  out=$(kube get pods -A --no-headers 2>/dev/null) && [ -n "$out" ] || { echo "pods: query failed"; return; }
+  awk '{split($3, r, "/")} $4 != "Completed" && ($4 != "Running" || r[1] != r[2]) {print "pod " $1 "/" $2 ": " $4 " " $3}' <<<"$out"
+}
+
+check_postgres() {
+  local clusters ns name instances primary streaming
+  clusters=$(kube get clusters.postgresql.cnpg.io -A --no-headers \
+    -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,N:.spec.instances,PRIMARY:.status.currentPrimary 2>/dev/null) &&
+    [ -n "$clusters" ] || { echo "postgres: query failed"; return; }
+  while read -r ns name instances primary; do
+    streaming=$(timeout 20 kubectl exec -n "$ns" "$primary" -c postgres -- \
+      psql -Atc "select count(*) from pg_stat_replication where state = 'streaming'" 2>/dev/null </dev/null)
+    [ "$streaming" = "$((instances - 1))" ] ||
+      echo "postgres $ns/$name: ${streaming:-unknown} of $((instances - 1)) replicas streaming"
+  done <<<"$clusters"
+}
+
+clean=0 last=
+while :; do
+  for check in talos nodes longhorn pods postgres; do
+    "check_$check" >"$tmp/$check" 2>&1 &
+  done
+  wait
+  problems=$(cat "$tmp"/*)
+  if [ -z "$problems" ]; then
+    clean=$((clean + 1))
+    if [ "$clean" -ge 2 ]; then echo "$(date +%T) cluster healthy"; exit 0; fi
+  else
+    clean=0
+    if [ "$problems" != "$last" ]; then
+      echo "$(date +%T) waiting:"
+      sed 's/^/  /' <<<"$problems"
+    fi
+  fi
+  last=$problems
+  if [ "$SECONDS" -ge "$usage_timeout" ]; then echo "$(date +%T) timed out" >&2; exit 1; fi
+  sleep 10
+done
+'''
+
+[tasks."talos:upgrade"]
+description = "Upgrade the Talos nodes one at a time, confirming each and waiting for recovery"
+usage = 'arg "<version>" help="Talos version, such as 1.14.9"'
+raw = true
+quiet = true
+shell = "bash -euo pipefail -c"
+run = '''
+version=${usage_version#v}
+image=$(mise run -q talos:image "$version")
+node_version() { talosctl -e "$1" -n "$1" version --short | sed -n '/^Server/,$s/.*Tag: *v//p'; }
+
+for node in node1-poseidon.lan node2-poseidon.lan node3-poseidon.lan; do
+  endpoint=node1-poseidon.lan
+  if [ "$node" = "$endpoint" ]; then endpoint=node2-poseidon.lan; fi
+
+  current=$(node_version "$node")
+  test -n "$current"
+  if [ "$current" = "$version" ]; then echo "== $node already runs $version"; continue; fi
+
+  echo "== $node: $current -> $version"
+  mise run -q talos:wait
+  read -rp "Upgrade and reboot $node? [y/N] " answer
+  if [ "$answer" != y ]; then echo "Stopped before $node"; exit 1; fi
+  talosctl -e "$endpoint" -n "$node" upgrade --image "$image"
+  current=$(node_version "$node")
+  if [ "$current" != "$version" ]; then echo "$node runs $current, not $version" >&2; exit 1; fi
+done
+mise run -q talos:wait
 '''
