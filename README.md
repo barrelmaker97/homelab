@@ -435,7 +435,7 @@ the PR and run `mise install` and `mise prune`, then upgrade Kubernetes.
 #### Talos
 
 ```bash
-mise run talos:upgrade 1.14.9
+mise run talos:upgrade <version>
 ```
 This upgrades one node at a time, each through another node's endpoint, and asks
 before each. Between nodes, `talos:wait` blocks until Talos and etcd are
@@ -443,7 +443,7 @@ healthy, Longhorn has finished rebuilding, Postgres replicas are streaming and
 every pod is ready. It stops at the first failure; rerunning skips nodes already
 on the version. To upgrade a node by hand:
 ```bash
-IMAGE=$(mise run -q talos:image 1.14.9)
+IMAGE=$(mise run -q talos:image <version>)
 talosctl -e node2-poseidon.lan -n node1-poseidon.lan upgrade --image "$IMAGE"
 mise run talos:wait
 ```
