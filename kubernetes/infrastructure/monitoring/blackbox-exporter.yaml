@@ -1,0 +1,38 @@
+---
+# Probes the DNS hosts and the DNS VIP; the targets are in
+# secret-additional-scrape-configs.yaml.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prometheus-blackbox-exporter
+  namespace: monitoring
+spec:
+  releaseName: prometheus-blackbox-exporter
+  chart:
+    spec:
+      chart: prometheus-blackbox-exporter
+      version: "12.1.1"
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+        namespace: flux-system
+      interval: 1h
+  values:
+    config:
+      modules:
+        dns:
+          prober: dns
+          timeout: 5s
+          dns:
+            preferred_ip_protocol: ip4
+            query_name: google.com
+            query_type: A
+            validate_answer_rrs:
+              fail_if_none_matches_regexp:
+                - '\sA\s'
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+      limits:
+        memory: 64Mi
