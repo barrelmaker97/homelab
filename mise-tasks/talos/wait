@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#MISE description="Wait until the cluster has recovered from a node restart; read-only"
+#MISE quiet=true
+#USAGE flag "--timeout <seconds>" default="3600" help="Give up after this long"
+
+# Two clean passes in a row, so a workload that is ready only briefly does not
+# count. CNPG's ready count includes replicas that are not streaming, so
+# replication is read from each primary. A detached volume is idle: if a
+# workload needs it, the pod check waits for that pod.
+set -uo pipefail
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+kube() { kubectl --request-timeout=10s "$@"; }
+
+check_talos() {
+  local out
+  out=$(timeout 60 talosctl -n node1-poseidon.lan health --wait-timeout 45s 2>&1) ||
+    echo "talos: $(tail -n 1 <<<"$out")"
+  out=$(timeout 15 talosctl etcd alarm list 2>&1) || { echo "etcd: alarm query failed"; return; }
+  [ -z "$out" ] || echo "etcd: $out"
+}
+
+check_longhorn() {
+  local out
+  out=$(kube -n longhorn-system get volumes.longhorn.io --no-headers \
+    -o custom-columns=NAME:.metadata.name,STATE:.status.state,ROBUSTNESS:.status.robustness 2>/dev/null) &&
+    [ -n "$out" ] || { echo "longhorn: query failed"; return; }
+  awk '!($2 == "attached" && $3 == "healthy") && !($2 == "detached" && $3 == "unknown") {n++} END {if (n) print "longhorn: " n " of " NR " volumes not healthy"}' <<<"$out"
+}
+
+check_pods() {
+  local out
+  out=$(kube get pods -A --no-headers \
+    --field-selector='status.phase!=Succeeded,status.phase!=Failed' 2>/dev/null) && [ -n "$out" ] || { echo "pods: query failed"; return; }
+  awk '{split($3, r, "/")} $4 != "Running" || r[1] != r[2] {print "pod " $1 "/" $2 ": " $4 " " $3}' <<<"$out"
+}
+
+check_postgres() {
+  local clusters ns name instances primary streaming
+  clusters=$(kube get clusters.postgresql.cnpg.io -A --no-headers \
+    -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,N:.spec.instances,PRIMARY:.status.currentPrimary 2>/dev/null) &&
+    [ -n "$clusters" ] || { echo "postgres: query failed"; return; }
+  while read -r ns name instances primary; do
+    streaming=$(timeout 20 kubectl exec -n "$ns" "$primary" -c postgres -- \
+      psql -Atc "select count(*) from pg_stat_replication where state = 'streaming'" 2>/dev/null </dev/null)
+    [ "$streaming" = "$((instances - 1))" ] ||
+      echo "postgres $ns/$name: ${streaming:-unknown} of $((instances - 1)) replicas streaming"
+  done <<<"$clusters"
+}
+
+clean=0 last=
+while :; do
+  for check in talos longhorn pods postgres; do
+    "check_$check" >"$tmp/$check" 2>&1 &
+  done
+  wait
+  problems=$(cat "$tmp"/*)
+  if [ -z "$problems" ]; then
+    clean=$((clean + 1))
+    if [ "$clean" -ge 2 ]; then echo "$(date +%T) cluster healthy"; exit 0; fi
+  else
+    clean=0
+    if [ "$problems" != "$last" ]; then
+      echo "$(date +%T) waiting:"
+      echo "  ${problems//$'\n'/$'\n'  }"
+    fi
+  fi
+  last=$problems
+  if [ "$SECONDS" -ge "${usage_timeout:?}" ]; then echo "$(date +%T) timed out" >&2; exit 1; fi
+  sleep 10
+done

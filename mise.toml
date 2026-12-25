@@ -83,12 +83,14 @@ output = "interleave"
 run = "flate diff all --path ./kubernetes --base main"
 
 # The Image Factory returns the same schematic ID for the same customization,
-# so this is the image the nodes run, at talos_version.
+# so this is the image the nodes run, at talos_version or the version given.
 [tasks."talos:image"]
-description = "Print the Talos installer image for talos_version and the node extensions"
+description = "Print the Talos installer image with the node extensions"
+usage = 'arg "[version]" help="Talos version, such as 1.14.9; defaults to talos_version"'
 run = '''
 set -eu
-version=$(sed -n 's/^talos_version: "\(.*\)"$/\1/p' ansible/vars/setup.yaml)
+version=${usage_version:-$(sed -n 's/^talos_version: "\(.*\)"$/\1/p' ansible/vars/setup.yaml)}
+version=${version#v}
 id=$(curl -fsS -X POST --data-binary @ansible/roles/setup/files/customization.yaml \
   https://factory.talos.dev/schematics | sed -n 's/.*"id":"\([0-9a-f]*\)".*/\1/p')
 test -n "$version" && test -n "$id"

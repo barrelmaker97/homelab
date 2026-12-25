@@ -429,18 +429,23 @@ kube-proxy and CoreDNS), run
 ### Upgrades
 
 Renovate opens one PR for a new Talos release, bumping `talos_version` and
-talosctl together. Merge it, `mise install`, then upgrade the nodes.
+talosctl together. Upgrade the nodes with the current talosctl first, then merge
+the PR and run `mise install` and `mise prune`, then upgrade Kubernetes.
 
 #### Talos
 
-Upgrade one node at a time, each through another node's endpoint, and wait for
-the node to rejoin and every workload to be healthy before the next.
-`mise run talos:image` prints the installer image for the merged version:
 ```bash
-IMAGE=$(mise run -q talos:image)
+mise run talos:upgrade <version>
+```
+This upgrades one node at a time, each through another node's endpoint, and asks
+before each. Between nodes, `talos:wait` blocks until Talos and etcd are
+healthy, Longhorn has finished rebuilding, Postgres replicas are streaming and
+every pod is ready. It stops at the first failure; rerunning skips nodes already
+on the version. To upgrade a node by hand:
+```bash
+IMAGE=$(mise run -q talos:image <version>)
 talosctl -e node2-poseidon.lan -n node1-poseidon.lan upgrade --image "$IMAGE"
-talosctl -e node1-poseidon.lan -n node2-poseidon.lan upgrade --image "$IMAGE"
-talosctl -e node1-poseidon.lan -n node3-poseidon.lan upgrade --image "$IMAGE"
+mise run talos:wait
 ```
 
 #### Kubernetes
