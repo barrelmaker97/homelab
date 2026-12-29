@@ -17,7 +17,7 @@ check_talos() {
   local out
   out=$(timeout 60 talosctl -n node1-poseidon.lan health --wait-timeout 45s 2>&1) ||
     echo "talos: $(tail -n 1 <<<"$out")"
-  out=$(timeout 15 talosctl etcd alarm list 2>&1) || { echo "etcd: alarm query failed"; return; }
+  out=$(timeout 15 talosctl -n node1-poseidon.lan etcd alarm list 2>&1) || { echo "etcd: alarm query failed"; return; }
   [ -z "$out" ] || echo "etcd: $out"
 }
 
