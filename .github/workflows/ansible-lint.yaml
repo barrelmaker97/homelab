@@ -6,9 +6,11 @@ on:
     branches:
       - main
   # Tooling updates automerge from their branch without a PR, so CI must run
-  # there for Renovate to see it pass.
+  # there for Renovate to see it pass. Running on main warms the shared
+  # collections cache that PR branches inherit.
   push:
     branches:
+      - main
       - renovate/tooling-**
 
 permissions:
@@ -29,10 +31,41 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 2 }}
+      # Keep this required status check green on non-Ansible PRs without
+      # installing tools or hitting galaxy.ansible.com.
+      - name: Check for Ansible changes
+        id: changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="origin/${BASE_REF}...HEAD"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ] && git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            range="HEAD~1..HEAD"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$range" -- \
+            ansible/ .ansible-lint .yamllint mise.toml .github/workflows/ansible-lint.yaml | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Ansible changes; skipping lint."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       # Tool versions come from mise.toml, as on a workstation.
       - uses: jdx/mise-action@v5.6.2
+        if: steps.changes.outputs.run == 'true'
         with:
           version: 2026.12.15
           install_args: "python uv pypi:ansible-lint"
+      - uses: actions/cache@v4
+        if: steps.changes.outputs.run == 'true'
+        with:
+          path: ~/.ansible/collections
+          key: ansible-collections-${{ hashFiles('ansible/requirements.yml') }}
       - name: Lint and syntax check
+        if: steps.changes.outputs.run == 'true'
         run: mise run ansible:check

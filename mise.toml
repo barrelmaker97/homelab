@@ -30,7 +30,17 @@ expose = ["ansible-core"]
 
 [tasks.collections]
 description = "Install the Ansible collections in ansible/requirements.yml"
-run = "ansible-galaxy collection install -r ansible/requirements.yml"
+shell = "bash -euo pipefail -c"
+run = '''
+stamp="$HOME/.ansible/collections/.requirements.sha256"
+sum=$(sha256sum ansible/requirements.yml | awk '{print $1}')
+if [ -d "$HOME/.ansible/collections/ansible_collections" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$sum" ]; then
+  exit 0
+fi
+ansible-galaxy collection install -r ansible/requirements.yml
+mkdir -p "$HOME/.ansible/collections"
+printf '%s\n' "$sum" > "$stamp"
+'''
 
 [tasks.check]
 description = "Run all Ansible and Kubernetes checks used in CI"
