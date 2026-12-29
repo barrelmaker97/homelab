@@ -1,16 +1,16 @@
-# etcd and the kubelet use the node's LAN address. Each node also has an IPv6
-# ULA, pod network addresses and sometimes the VIP, so selection is pinned.
-cluster:
-  etcd:
-    advertisedSubnets:
-      - "{{ node_subnet }}"
-      - "!{{ cluster_vip }}/32"
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-
 machine:
   certSANs:
     - "{{ node_hostname }}.{{ local_domain }}"
+---
+# etcd and the kubelet use the node's LAN address. Each node also has an IPv6
+# ULA, pod network addresses and sometimes the VIP, so selection is pinned.
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - "{{ node_subnet }}"
+  - "!{{ cluster_vip }}/32"
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: LinkConfig
