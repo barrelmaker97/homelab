@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade the Talos nodes one at a time, confirming each and waiting for recovery"
+#MISE quiet=true
+#MISE raw=true
+#USAGE arg "<version>" help="Talos version, such as 1.14.9"
+set -euo pipefail
+
+version=${usage_version:?}
+version=${version#v}
+image=$(mise run -q talos:image "$version")
+node_version() { talosctl -e "$1" -n "$1" version --short | sed -n '/^Server/,$s/.*Tag: *v//p'; }
+
+for node in node1-poseidon.lan node2-poseidon.lan node3-poseidon.lan; do
+  endpoint=node1-poseidon.lan
+  if [ "$node" = "$endpoint" ]; then endpoint=node2-poseidon.lan; fi
+
+  current=$(node_version "$node")
+  test -n "$current"
+  if [ "$current" = "$version" ]; then echo "== $node already runs $version"; continue; fi
+
+  echo "== $node: $current -> $version"
+  mise run -q talos:wait
+  read -rp "Upgrade and reboot $node? [y/N] " answer
+  if [ "$answer" != y ]; then echo "Stopped before $node"; exit 1; fi
+  talosctl -e "$endpoint" -n "$node" upgrade --image "$image"
+  current=$(node_version "$node")
+  if [ "$current" != "$version" ]; then echo "$node runs $current, not $version" >&2; exit 1; fi
+done
+mise run -q talos:wait
