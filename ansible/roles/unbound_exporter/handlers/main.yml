@@ -1,0 +1,7 @@
+---
+- name: Restart unbound exporter
+  ansible.builtin.systemd:
+    name: unbound-exporter
+    state: restarted
+    daemon_reload: true
+  when: not ansible_check_mode

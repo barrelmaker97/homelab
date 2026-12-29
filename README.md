@@ -96,17 +96,18 @@ ansible-playbook user.yaml
 ansible-playbook dns.yaml --tags pihole
 ```
 
-| Playbook             | Targets                      | Purpose                                                    |
-|----------------------|------------------------------|------------------------------------------------------------|
-| `setup.yaml`         | localhost                    | Generate Talos machine configs for the control plane nodes |
-| `user.yaml`          | localhost                    | Issue a cluster-admin certificate and kubeconfig          |
-| `flux.yaml`          | localhost                    | Bootstrap Flux on a cluster that has none                  |
-| `dns.yaml`           | `dns_servers`                | Install unbound, Pi-hole and keepalived                    |
-| `dewpoint.yaml`      | `dns_servers`                | Install the dewpoint Govee sensor exporter                 |
-| `node_exporter.yaml` | `dns_servers`                | Install the Prometheus node exporter                       |
-| `nut.yaml`           | `ups_servers`, `ups_clients` | Run the NUT server on the UPS host, and its secondaries    |
-| `ssh.yaml`           | `dns_servers`                | Harden the OpenSSH server configuration                    |
-| `wireguard.yaml`     | `vpn_servers`                | Run the WireGuard VPN server                               |
+| Playbook                | Targets                      | Purpose                                                    |
+|-------------------------|------------------------------|------------------------------------------------------------|
+| `setup.yaml`            | localhost                    | Generate Talos machine configs for the control plane nodes |
+| `user.yaml`             | localhost                    | Issue a cluster-admin certificate and kubeconfig           |
+| `flux.yaml`             | localhost                    | Bootstrap Flux on a cluster that has none                  |
+| `dns.yaml`              | `dns_servers`                | Install unbound, Pi-hole and keepalived                    |
+| `dewpoint.yaml`         | `dns_servers`                | Install the dewpoint Govee sensor exporter                 |
+| `node_exporter.yaml`    | `dns_servers`                | Install the Prometheus node exporter                       |
+| `unbound_exporter.yaml` | `dns_servers`                | Build and install the Prometheus unbound exporter          |
+| `nut.yaml`              | `ups_servers`, `ups_clients` | Run the NUT server on the UPS host, and its secondaries    |
+| `ssh.yaml`              | `dns_servers`                | Harden the OpenSSH server configuration                    |
+| `wireguard.yaml`        | `vpn_servers`                | Run the WireGuard VPN server                               |
 
 `setup.yaml` generates machine configs; it does not apply them or bootstrap
 etcd. A full run also generates a Talos admin certificate and merges a context
@@ -305,6 +306,13 @@ Run `dns.yaml` one host at a time (`--limit castor`, then `--limit pollux`): a
 config change restarts unbound, and the VIP needs one healthy resolver to stay
 up. Ansible never upgrades Pi-hole; do that with `sudo pihole -up`, one host at
 a time.
+
+Prometheus probes Pi-hole on each host and on the VIP, and scrapes unbound's
+statistics from the exporter `unbound_exporter.yaml` installs. That playbook
+cross-compiles the exporter on the machine running it, which needs Docker the
+first time it deploys a version. Alerts are in `prometheusrule-dns.yaml`. They
+reach Discord through the same DNS, so a full outage may only be reported once
+it ends.
 
 ### VPN
 

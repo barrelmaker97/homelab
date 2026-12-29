@@ -1,0 +1,3 @@
+---
+# Read by unbound_exporter.yaml.
+unbound_exporter_version: "0.6.0"

@@ -1,0 +1,75 @@
+---
+- name: Create unbound_exporter system user
+  ansible.builtin.user:
+    name: unbound_exporter
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+# Upstream publishes no arm64 build, and compiling on the Pi exhausts its
+# memory. Throttled so the hosts share one build instead of racing to make it.
+- name: Build unbound exporter on the machine running Ansible
+  vars:
+    unbound_exporter_module: "github.com/letsencrypt/unbound_exporter@v{{ unbound_exporter_version }}"
+  delegate_to: localhost
+  become: false
+  throttle: 1
+  block:
+    - name: Create build directory
+      ansible.builtin.file:
+        path: "{{ unbound_exporter_build_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Cross-compile unbound exporter
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - --user={{ lookup('pipe', 'id -u') }}:{{ lookup('pipe', 'id -g') }}
+          - --env=HOME=/tmp
+          - --env=GOPATH=/tmp/go
+          - --env=CGO_ENABLED=0
+          - --env=GOOS=linux
+          - --env=GOARCH=arm64
+          - --volume={{ unbound_exporter_build_dir }}:/out
+          - "{{ unbound_exporter_go_image }}"
+          - sh
+          - -euc
+          - |
+            go install -trimpath {{ unbound_exporter_module }}
+            find /tmp/go/bin -name unbound_exporter -exec cp {} /out/{{ unbound_exporter_build }}.tmp \;
+            mv /out/{{ unbound_exporter_build }}.tmp /out/{{ unbound_exporter_build }}
+        creates: "{{ unbound_exporter_build_dir }}/{{ unbound_exporter_build }}"
+
+# Check mode builds and installs nothing, so on a new host there is no binary to
+# copy and no service to start
+- name: Install unbound exporter binary
+  ansible.builtin.copy:
+    src: "{{ unbound_exporter_build_dir }}/{{ unbound_exporter_build }}"
+    dest: /usr/local/bin/unbound_exporter
+    owner: root
+    group: root
+    mode: '0755'
+  when: not ansible_check_mode
+  notify: Restart unbound exporter
+
+- name: Install unbound exporter systemd unit
+  ansible.builtin.template:
+    src: unbound-exporter.service.j2
+    dest: /etc/systemd/system/unbound-exporter.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart unbound exporter
+
+- name: Flush handlers to restart unbound exporter before continuing
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure unbound exporter is enabled and started
+  ansible.builtin.systemd:
+    name: unbound-exporter
+    enabled: true
+    state: started
+  when: not ansible_check_mode

@@ -1,0 +1,18 @@
+[Unit]
+Description=Prometheus unbound exporter
+Wants=network-online.target
+After=network-online.target unbound.service
+
+[Service]
+User=unbound_exporter
+Group=unbound_exporter
+SupplementaryGroups=unbound
+ExecStart=/usr/local/bin/unbound_exporter -web.listen-address=:{{ unbound_exporter_bind_port }} -unbound.host=unix:///run/unbound.ctl -unbound.ca= -unbound.cert=
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

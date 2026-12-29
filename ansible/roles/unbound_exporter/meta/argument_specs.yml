@@ -1,0 +1,32 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Prometheus unbound exporter
+    description:
+      - Cross-compiles the Let's Encrypt unbound exporter for linux-arm64 in a
+        container on the machine running Ansible, which needs Docker the first
+        time it deploys a version. Go verifies the source against its checksum
+        database.
+      - Runs it as the unprivileged unbound_exporter user, which reads unbound's
+        control socket through the unbound group. The unbound role must have
+        run first.
+    options:
+      unbound_exporter_version:
+        description: Release to build and install, without the leading v.
+        type: str
+        required: true
+      unbound_exporter_bind_port:
+        description:
+          - Port the exporter serves metrics on. Defaults to 9167 via
+            defaults/main.yml.
+        type: int
+      unbound_exporter_go_image:
+        description:
+          - Go image the exporter is built in. Defaults to a pinned Go minor
+            version via defaults/main.yml.
+        type: str
+      unbound_exporter_build_dir:
+        description:
+          - Directory on the machine running Ansible that caches builds.
+            Defaults to ~/.cache/homelab via defaults/main.yml.
+        type: str

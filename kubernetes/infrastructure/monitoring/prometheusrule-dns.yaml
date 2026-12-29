@@ -1,0 +1,73 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dns
+  namespace: monitoring
+spec:
+  groups:
+    - name: dns
+      rules:
+        - alert: DNSVIPDown
+          expr: probe_success{job="dns-probe", node_name="DNS VIP"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The DNS VIP is not answering"
+            description: >-
+              Lookups through {{ $labels.instance }} have failed for 2 minutes.
+              Every LAN and VPN client and the cluster resolve through it.
+
+        - alert: DNSHostDown
+          expr: probe_success{job="dns-probe", node_name!="DNS VIP"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pi-hole on {{ $labels.node_name }} is not answering"
+            description: >-
+              Lookups against {{ $labels.node_name }} ({{ $labels.instance }})
+              have failed for 5 minutes. The other DNS host has no backup until
+              it recovers.
+
+        - alert: DNSVIPFailedOver
+          expr: >-
+            node_network_address_info{job="nodes", address="192.168.15.80", node_name!="Castor"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The DNS VIP has failed over to {{ $labels.node_name }}"
+            description: >-
+              {{ $labels.node_name }} has held {{ $labels.address }} for 15
+              minutes. Castor takes it back once its Pi-hole, unbound and
+              WireGuard checks pass, so one of them is failing or castor is
+              down.
+
+        - alert: UnboundDown
+          expr: unbound_up == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Unbound on {{ $labels.node_name }} is down"
+            description: >-
+              The exporter on {{ $labels.node_name }} cannot read unbound's
+              statistics. Pi-hole there can only answer from its cache.
+
+        - alert: UnboundHighServfailRate
+          expr: >-
+            sum by (node_name) (rate(unbound_answer_rcodes_total{rcode="SERVFAIL"}[15m]))
+            / sum by (node_name) (rate(unbound_answer_rcodes_total[15m]))
+            > 0.1
+            and sum by (node_name) (increase(unbound_answer_rcodes_total{rcode="SERVFAIL"}[15m])) > 20
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Unbound on {{ $labels.node_name }} is failing lookups"
+            description: >-
+              {{ $value | humanizePercentage }} of unbound's answers over the
+              last 15 minutes were SERVFAIL. Check the internet connection, the
+              host's clock and DNSSEC validation.
