@@ -38,6 +38,27 @@ apiVersion: v1alpha1
 kind: ResolverConfig
 searchDomains:
   domains: []
+hostDNS:
+  logLevel: warn
+---
+# Keeps etcd, trustd and KubePrism endpoints working if discovery.talos.dev
+# is unreachable.
+apiVersion: v1alpha1
+kind: StaticEndpointsConfig
+addresses:
+{% for name in node_names %}
+  - {{ lan_hosts[name] }}
+{% endfor %}
+---
+# Split weekly fstrim into chunks so discards on the NVMe do not spike etcd latency.
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+chunkSize: 1GiB
+chunkDelay: 250ms
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+ignoreCtrlAltDelete: true
 ---
 apiVersion: v1alpha1
 kind: TimeSyncConfig
