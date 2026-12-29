@@ -83,7 +83,7 @@ spec:
         storage:
           volumeClaimTemplate:
             spec:
-              storageClassName: longhorn-protected
+              storageClassName: longhorn-monitoring
               accessModes:
                 - ReadWriteOnce
               resources:

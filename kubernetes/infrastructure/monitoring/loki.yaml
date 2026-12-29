@@ -57,7 +57,7 @@ spec:
       persistence:
         enabled: true
         enableStatefulSetAutoDeletePVC: false
-        storageClass: longhorn-protected
+        storageClass: longhorn-monitoring
         size: 10Gi
         whenDeleted: Retain
         whenScaled: Retain

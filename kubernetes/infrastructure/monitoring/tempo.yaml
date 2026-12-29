@@ -31,5 +31,5 @@ spec:
       automountServiceAccountToken: false
     persistence:
       enabled: true
-      storageClassName: longhorn-protected
+      storageClassName: longhorn-monitoring
       size: 10Gi
