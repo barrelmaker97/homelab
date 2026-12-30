@@ -56,7 +56,7 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
       # Tool versions come from mise.toml, as on a workstation.
-      - uses: jdx/mise-action@v5.6.2
+      - uses: jdx/mise-action@v5.8.0
         if: steps.changes.outputs.run == 'true'
         with:
           version: 2026.12.22
