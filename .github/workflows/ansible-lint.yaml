@@ -59,7 +59,7 @@ jobs:
       - uses: jdx/mise-action@v5.6.2
         if: steps.changes.outputs.run == 'true'
         with:
-          version: 2026.12.15
+          version: 2026.12.22
           install_args: "python uv pypi:ansible-lint"
       - uses: actions/cache@v4
         if: steps.changes.outputs.run == 'true'
